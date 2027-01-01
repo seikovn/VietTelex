@@ -140,6 +140,10 @@ final class KeyboardViewController: UIInputViewController {
     /// Lịch sử clipboard + chip tách số + ẩn danh (ClipboardFeature.swift).
     private let clip = ClipboardFeature()
     private var clipPanel: ClipboardPanel?
+    /// "✨ AI" đám mây + "Kho dán nhanh" (CloudAIAssist.swift / VaultPanel.swift):
+    /// tạo lười ở lần mở đầu, panel phủ vùng phím như clipboard.
+    private var cloudAI: CloudAIAssist?
+    private var vaultPanel: VaultPanel?
     /// Thêm dấu (AddTones): kế hoạch vừa áp — chip "Hoàn tác" / ⌫ ngay sau (tới phím kế);
     /// đoạn vừa hoàn tác (không mời lại); cache kế hoạch theo văn bản trước con trỏ.
     private var addTonesUndo: AddTones.Plan?
@@ -266,6 +270,8 @@ final class KeyboardViewController: UIInputViewController {
         keyboard.onOpenTemplates = { [weak self] in self?.openTemplatesInApp() }
         keyboard.onAddTemplate = { [weak self] in self?.addTemplateFromKeyboard() }
         keyboard.onTextTool = { [weak self] in self?.applyTextTool($0) }
+        keyboard.onCloudAI = { [weak self] in self?.openCloudAI() }
+        keyboard.onVault = { [weak self] in self?.openVault() }
         keyboard.onTranslate = { [weak self] in self?.applyTranslate() }
         keyboard.onTranslateTo = { [weak self] lang in self?.applyTranslate(to: lang) }
         keyboard.onAddTones = { [weak self] in self?.applyAddTonesTool() }
@@ -751,6 +757,8 @@ final class KeyboardViewController: UIInputViewController {
         pasteOnce.ended()   // ẩn bàn phím: lời mời dán đang hiện coi như đã bỏ qua
         literalOverride.fieldLeft()   // #218: Tiếng Việt chọn tay ở ô OTP chỉ sống tới khi bàn phím ẩn
         closeClipboardPanel()
+        cloudAI?.close()
+        closeVaultPanel()
         ai?.close()
         learnSettledSwipe()
         swipe?.releaseFuto()  // FUTO Swipe (thử nghiệm): nhả ~2.5 MB khi ẩn
@@ -866,6 +874,8 @@ final class KeyboardViewController: UIInputViewController {
         postFrame.cancel(); warmupsDeferred = false
         revealContent(force: true)
         closeClipboardPanel()
+        cloudAI?.close()
+        closeVaultPanel()
         NSLayoutConstraint.deactivate(keyboardEdges)
         keyboardEdges = []
         keyboard?.tearDown()
@@ -3239,6 +3249,8 @@ extension KeyboardViewController {
     }
 
     fileprivate func toggleClipboardPanel() {
+        cloudAI?.close()          // một panel phủ vùng phím tại một thời điểm
+        closeVaultPanel()
         if clipPanel != nil { closeClipboardPanel(); return }
         captureClipboardForPanel()
         let p = ClipboardPanel()
@@ -3300,6 +3312,60 @@ extension KeyboardViewController {
         p.removeFromSuperview()
         clipPanel = nil
         keyboard?.overlayPanel = nil
+        keyboard?.setNeedsLayout()
+    }
+
+    // MARK: "✨ AI" đám mây + "Kho dán nhanh" (thẻ Công cụ của ☰)
+
+    fileprivate func openCloudAI() {
+        closeClipboardPanel()
+        closeVaultPanel()
+        if cloudAI == nil {
+            cloudAI = CloudAIAssist(host: .init(
+                proxy: { [unowned self] in self.textProxy },
+                keyboard: { [weak self] in self?.keyboard },
+                fullAccess: { [weak self] in self?.hasFullAccess ?? false },
+                edit: { [weak self] body in
+                    guard let self else { return }
+                    self.applyingEdit = true
+                    defer { self.applyingEdit = false }
+                    self.bridge.reset()
+                    self.lastWord = nil; self.lastWord2 = nil
+                    self.restoreUndo = nil; self.undoOfferActive = false
+                    self.wordSwipeRestore = nil; self.textToolUndo = nil
+                    body()
+                },
+                refresh: { [weak self] in
+                    guard let self else { return }
+                    self.updateAutoShift(); self.updateSuggestions()
+                },
+                insert: { [weak self] text in self?.insertClip(text, chip: false) }))
+        }
+        cloudAI?.open()
+    }
+
+    /// Mở Kho dán (đang mở ⇒ đóng, như clipboard). Chạm mục = dán + đóng panel.
+    fileprivate func openVault() {
+        if vaultPanel != nil { closeVaultPanel(); return }
+        closeClipboardPanel()
+        cloudAI?.close()
+        VaultStore.migrateIfNeeded()
+        let p = VaultPanel()
+        p.onPaste = { [weak self] t in self?.insertClip(t, chip: false); self?.closeVaultPanel() }
+        p.onClose = { [weak self] in self?.closeVaultPanel() }
+        p.frame = keyboard.keyAreaFrame   // KeyboardView.layoutOverlayPanel bám vùng phím mỗi lượt layout
+        keyboard.addSubview(p)
+        keyboard.overlayPanel = p
+        vaultPanel = p
+        p.reload(dark: keyboard.isDarkAppearance)
+        keyboard.setNeedsLayout()
+    }
+
+    fileprivate func closeVaultPanel() {
+        guard let p = vaultPanel else { return }
+        p.removeFromSuperview()
+        vaultPanel = nil
+        if keyboard?.overlayPanel === p { keyboard?.overlayPanel = nil }
         keyboard?.setNeedsLayout()
     }
 }

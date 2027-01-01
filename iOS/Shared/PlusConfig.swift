@@ -8,7 +8,7 @@ enum PlusConfig {
     /// cho mọi người. Chỉ bật `true` sau khi đã tạo sản phẩm trên App Store
     /// Connect (xem iOS/store-drafts/PRODUCTS.md). BẬT 27/09/2026 (Phil): 4 sản phẩm
     /// đã tạo trên App Store Connect (Ready to Submit, gửi duyệt cùng bản 1.2).
-    static let paywallEnabled = true
+    static let paywallEnabled = false // Bản cá nhân VietTelex AI: mở mọi tính năng Plus.
 
     /// Giá gợi ý (chỉ để hiển thị khi StoreKit chưa tải được giá thật).
     static let plusPriceHint = AppFlavor.plusPriceHint
@@ -22,7 +22,7 @@ enum PlusConfig {
     static var allProductIDs: [String] { [plusProductID] + tipProductIDs }
 
     /// App Group chung app ↔ bàn phím.
-    static let appGroup = AppFlavor.appGroup
+    static var appGroup: String { AppFlavor.appGroup }
 
     /// Key trong App Group. App ghi, bàn phím chỉ đọc.
     static let unlockedKey = "plusUnlocked"

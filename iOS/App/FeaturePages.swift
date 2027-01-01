@@ -12,6 +12,7 @@ private let featureDefaults = UserDefaults(suiteName: AppFlavor.appGroup)
 extension FeaturePage {
     var icon: String {
         switch self {
+        case .ai: return "sparkles"
         case .suaLoi: return "checkmark.seal"
         case .goVuot: return "hand.draw"
         case .goTat: return "text.quote"
@@ -23,6 +24,7 @@ extension FeaturePage {
     }
     var color: Color {
         switch self {
+        case .ai: return .orange
         case .suaLoi: return .green
         case .goVuot: return .purple
         case .goTat: return .teal
@@ -36,6 +38,7 @@ extension FeaturePage {
 
     @ViewBuilder var destination: some View {
         switch self {
+        case .ai: AISettingsView()
         case .suaLoi: SuaLoiPage()
         case .goVuot: GoVuotPage()
         case .goTat: GoTatPage()
@@ -221,6 +224,12 @@ struct TinhNangSections: View {
 
     private func summary(_ p: FeaturePage) -> String {
         switch p {
+        case .ai:
+            let cfg = AIConfigStore.load()
+            guard let id = cfg.primaryID, let preset = ProviderCatalog.preset(id: id) else {
+                return "Chưa cấu hình AI"
+            }
+            return preset.displayName
         case .suaLoi:
             return Self.join([(liveSpellCheck, L("Kiểm tra chính tả")), (autoCorrect, L("Tự sửa")),
                               (showSuggestions, L("Thanh gợi ý")), (showSuggestions && emojiSuggest, "Emoji")],

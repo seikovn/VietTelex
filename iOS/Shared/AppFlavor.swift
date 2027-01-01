@@ -5,21 +5,27 @@ import Foundation
 
 enum AppFlavor {
     /// Tên hiện cho người dùng ("Mở app VietTelex…", "VietTelex Plus").
-    static let displayName = "VietTelex"
-    /// App Group chung app ↔ bàn phím.
-    static let appGroup = "group.com.viettelex"
+    static let displayName = "VietTelex AI"
+    /// App Group chung app ↔ bàn phím. Bản sideload (SideStore/AltStore) ký lại sẽ
+    /// đổi tên nhóm thành group.<id>.<TEAMID> và ghi vào khoá ALTAppGroups trong
+    /// Info.plist của app + appex — đọc ở đó trước, không thì dùng tên gốc.
+    static var appGroup: String {
+        if let groups = Bundle.main.object(forInfoDictionaryKey: "ALTAppGroups") as? [String],
+           let first = groups.first, !first.isEmpty { return first }
+        return "group.com.seiko.viettelex"
+    }
     /// URL scheme của app chủ (bàn phím mở app: `<scheme>://maucau`).
-    static let urlScheme = "viettelex"
+    static let urlScheme = "viettelexai"
     /// Bundle id của bàn phím — app dò trong danh sách bàn phím đang bật.
-    static let keyboardBundleID = "com.viettelex.ios.keyboard"
+    static let keyboardBundleID = "com.seiko.viettelex.keyboard"
 
     /// Non-consumable: mở khoá Plus vĩnh viễn.
-    static let plusProductID = "com.viettelex.ios.plus"
+    static let plusProductID = "com.seiko.viettelex.plus"
     /// Consumable: ủng hộ, không mở khoá gì. Rỗng = app không có mục ủng hộ.
     static let tipProductIDs = [
-        "com.viettelex.ios.tip.small",
-        "com.viettelex.ios.tip.medium",
-        "com.viettelex.ios.tip.large",
+        "com.seiko.viettelex.tip.small",
+        "com.seiko.viettelex.tip.medium",
+        "com.seiko.viettelex.tip.large",
     ]
     /// Giá gợi ý khi StoreKit chưa tải được giá thật.
     static let plusPriceHint = "69.000đ"

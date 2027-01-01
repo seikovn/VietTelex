@@ -1773,6 +1773,12 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback, TouchLogNaming {
     /// Ô "Thêm dấu" (AddTones, Plus .sentenceDiacritics) trong danh sách công cụ.
     static let addTonesID = "\u{E000}addTones"
     var onAddTones: (() -> Void)?
+    /// Ô "✨ AI" (CloudAIAssist) + "Kho dán" (VaultPanel) đầu danh sách công cụ.
+    /// Controller nối callback; chạm ô ⇒ về bàn phím chữ rồi mở panel phủ vùng phím.
+    static let cloudAIID = "\u{E000}cloudAI"
+    static let vaultID = "\u{E000}vault"
+    var onCloudAI: (() -> Void)?
+    var onVault: (() -> Void)?
     /// Tab đang chọn của thanh [Mẫu câu | Công cụ] — nhớ lựa chọn cuối (không đặt lại khi đóng ☰).
     private var textToolsMode = false
 
@@ -3975,12 +3981,15 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback, TouchLogNaming {
             guard let self else { return }
             let tool = TextTool(rawValue: id)
             let lang = Self.translateLang(id: id)
-            guard tool != nil || lang != nil || id == Self.translateID || id == Self.addTonesID else { return }
+            guard tool != nil || lang != nil || id == Self.translateID || id == Self.addTonesID
+                    || id == Self.cloudAIID || id == Self.vaultID else { return }
             Self.clickModifier()
             self.plane = .letters
             self.rebuild()
             self.styleBurger()
-            if let tool { self.onTextTool?(tool) }
+            if id == Self.cloudAIID { self.onCloudAI?() }
+            else if id == Self.vaultID { self.onVault?() }
+            else if let tool { self.onTextTool?(tool) }
             else if id == Self.addTonesID { self.onAddTones?() }
             else if let lang { self.onTranslateTo?(lang) }
             else { self.onTranslate?() }
@@ -4011,10 +4020,11 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback, TouchLogNaming {
 
     // MARK: lưới mẫu câu / công cụ — hàm THUẦN (TemplateGridTests), song sinh Android TemplatesMenu
 
-    /// Ô công cụ theo thứ tự (cùng Android EditPanel.toolCells): TextTool…, Thêm dấu, Dịch.
+    /// Ô công cụ theo thứ tự: ✨ AI, Kho dán, TextTool…, Thêm dấu, Dịch.
     static func toolItems(addTones: Bool, translateLabel: String?,
                           extraTranslations: [(label: String, lang: String)] = []) -> [(display: String, id: String)] {
-        TextTool.allCases.map { ($0.label, $0.rawValue) }
+        [(L("✨ AI"), cloudAIID), (L("Kho dán"), vaultID)]
+            + TextTool.allCases.map { ($0.label, $0.rawValue) }
             + (addTones ? [(L("Thêm dấu"), addTonesID)] : [])
             + (translateLabel.map { [($0, translateID)] } ?? [])
             + (translateLabel == nil ? [] : extraTranslations.map { ($0.label, translateID(lang: $0.lang)) })

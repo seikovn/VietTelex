@@ -6,13 +6,14 @@ import Foundation
 
 /// Các trang của tab Tính Năng — cùng thứ tự/tên với Android.
 enum FeaturePage: String, CaseIterable, Identifiable {
-    case suaLoi, goVuot, goTat, phim, giaoDien, riengTu, nangCao
+    case ai, suaLoi, goVuot, goTat, phim, giaoDien, riengTu, nangCao
     var id: String { rawValue }
 
     var title: String { L(viTitle) }
     /// Tên gốc tiếng Việt — khoá tra L10n và so khớp tìm kiếm.
     var viTitle: String {
         switch self {
+        case .ai: return LK("AI & Kho dán")
         case .suaLoi: return LK("Sửa lỗi & gợi ý")
         case .goVuot: return LK("Gõ vuốt")
         case .goTat: return LK("Gõ tắt & mẫu câu")
@@ -34,12 +35,12 @@ enum FeaturePage: String, CaseIterable, Identifiable {
         case .phim: return "cu-chi"
         case .giaoDien: return "giao-dien"
         case .riengTu: return "sao-luu"
-        case .nangCao: return nil
+        case .ai, .nangCao: return nil
         }
     }
 
     /// Các nhóm hiển thị theo khối như app Cài đặt; "Nâng cao / Gỡ lỗi" cuối danh sách.
-    static let groups: [[FeaturePage]] = [[.suaLoi, .goVuot, .goTat], [.phim, .giaoDien], [.riengTu], [.nangCao]]
+    static let groups: [[FeaturePage]] = [[.ai, .suaLoi, .goVuot, .goTat], [.phim, .giaoDien], [.riengTu], [.nangCao]]
 }
 
 /// Nhãn dùng chung mọi nền tảng (SETTINGS-CLEANUP-SPEC §3) — giao diện + chỉ mục tìm kiếm đọc từ đây.
@@ -214,6 +215,9 @@ enum SettingsIndex {
             E(viTitle: LK("Đồng bộ iCloud"), keywords: "sync icloud đồng bộ", location: .page(.riengTu), condition: .iCloud),
             // Nâng cao / Gỡ lỗi
             E(viTitle: LK("Debug mode — ghi log chạm phím"), keywords: "debug log gỡ lỗi nhật ký tester", location: .page(.nangCao), key: "debugTouchLog"),
+            // AI & Kho dán
+            E(viTitle: LK("Nhà cung cấp AI"), keywords: "ai deepseek openai gemini claude api key model", location: .page(.ai)),
+            E(viTitle: LK("Kho dán nhanh"), keywords: "kho dán vault sdt email địa chỉ mẫu", location: .page(.ai)),
         ]
         // Nhóm "Gõ lẫn tiếng Anh" (tab Kiểu Gõ) — tên + từ khoá ở Shared/MixedTypingUI.swift.
         e += MixedTypingItem.allCases.map { m in

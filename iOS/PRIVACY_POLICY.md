@@ -93,3 +93,14 @@ If this policy changes, we will update this document and the date above.
 ## Contact
 
 Privacy questions: **[FILL IN YOUR CONTACT EMAIL]**
+
+
+## VietTelex AI (bản cá nhân): AI đám mây
+
+Bản fork cá nhân này thêm tính năng AI đám mây dùng API key của chính người dùng
+(DeepSeek, OpenAI, Gemini, Claude, v.v.). Chỉ khi người dùng chủ động bấm một
+hành động AI trên bàn phím, đoạn chữ đang chọn/đang viết mới được gửi tới nhà
+cung cấp AI mà người dùng đã cấu hình, bằng key của người dùng. Không gửi phím
+gõ theo thời gian thực, không gửi tới máy chủ của VietTelex. API key lưu trong
+Keychain của thiết bị. Kho dán nhanh và lịch sử clipboard lưu cục bộ trong
+App Group trên máy.
