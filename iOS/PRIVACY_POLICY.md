@@ -104,3 +104,5 @@ cung cấp AI mà người dùng đã cấu hình, bằng key của người dù
 gõ theo thời gian thực, không gửi tới máy chủ của VietTelex. API key lưu trong
 Keychain của thiết bị. Kho dán nhanh và lịch sử clipboard lưu cục bộ trong
 App Group trên máy.
+
+Tính năng AI đám mây luôn tắt mặc định cho tới khi người dùng tự cấu hình API key.
