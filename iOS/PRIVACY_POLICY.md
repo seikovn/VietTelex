@@ -110,3 +110,5 @@ Tính năng AI đám mây luôn tắt mặc định cho tới khi người dùng
 Người dùng có thể xoá API key và tắt AI bất cứ lúc nào trong Cài đặt.
 
 Chẩn đoán trong app không chứa nội dung người dùng gõ.
+
+Bản build thử nghiệm nội bộ: AI chỉ gửi đoạn văn bản người dùng chọn khi họ chạm nút AI.
