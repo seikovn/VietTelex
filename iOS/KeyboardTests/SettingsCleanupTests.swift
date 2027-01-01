@@ -25,7 +25,7 @@ final class SettingsCleanupTests: XCTestCase {
 
     func testFeaturePagesStructure() {
         XCTAssertEqual(FeaturePage.allCases.map(\.viTitle),
-                       ["Sửa lỗi & gợi ý", "Gõ vuốt", "Gõ tắt & mẫu câu", "Phím & cử chỉ", "Giao diện",
+                       ["AI & Kho dán", "Sửa lỗi & gợi ý", "Gõ vuốt", "Gõ tắt & mẫu câu", "Phím & cử chỉ", "Giao diện",
                         "Riêng tư & sao lưu", "Nâng cao / Gỡ lỗi"])
         XCTAssertEqual(FeaturePage.groups.flatMap { $0 }, FeaturePage.allCases, "mọi trang hiện đúng một lần, theo thứ tự")
         XCTAssertEqual(FeaturePage.groups.last, [.nangCao], "Nâng cao / Gỡ lỗi ở cuối danh sách")
