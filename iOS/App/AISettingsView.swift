@@ -10,7 +10,7 @@ struct AISettingsView: View {
 
     // Lệnh AI của tôi — bản nháp cho sheet thêm/sửa.
     @State private var showCommandEditor = false
-    @State private var editingCommandID: UUID?
+    @State private var editingCommandID: String?
     @State private var draftCommandTitle = ""
     @State private var draftCommandPrompt = ""
 
@@ -18,7 +18,7 @@ struct AISettingsView: View {
     @State private var vaultItems: [VaultItem] = []
     @State private var vaultCategory: String?          // nil = Tất cả
     @State private var showVaultEditor = false
-    @State private var editingVaultID: UUID?
+    @State private var editingVaultID: String?
     @State private var draftVaultLabel = ""
     @State private var draftVaultValue = ""
     @State private var draftVaultCategory = ""
@@ -530,7 +530,7 @@ struct ProviderDetailView: View {
             }
             VStack(alignment: .leading, spacing: 2) {
                 Text("Địa chỉ máy chủ (base URL)")
-                Text(config.resolvedBaseURL(preset: preset))
+                Text(provider.resolvedBaseURL(preset: preset))
                     .font(.system(.footnote, design: .monospaced)).foregroundStyle(.secondary)
                     .textSelection(.enabled)
             }
@@ -646,7 +646,7 @@ struct ProviderDetailView: View {
                 loadingModels = true
                 modelsMessage = nil
                 let key = currentKey
-                let cfg = config
+                let cfg = provider
                 Task { @MainActor in
                     do {
                         let models = try await AIClient.fetchModels(preset: preset, config: cfg, key: key)
@@ -677,7 +677,7 @@ struct ProviderDetailView: View {
                 testing = true
                 testResult = nil
                 let key = currentKey
-                let cfg = config
+                let cfg = provider
                 Task { @MainActor in
                     do {
                         let reply = try await AIClient.testConnection(preset: preset, config: cfg, key: key)
