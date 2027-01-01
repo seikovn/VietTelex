@@ -264,10 +264,10 @@ final class TextToolsTests: XCTestCase {
     func testToolItemsOrderAndNames() {
         let items = KeyboardView.toolItems(addTones: true, translateLabel: "Dịch ↔ EN")
         XCTAssertEqual(items.map(\.display),
-                       TextTool.allCases.map(\.label) + [L("Thêm dấu"), "Dịch ↔ EN"])
-        XCTAssertEqual(items.map(\.id).dropLast(2), TextTool.allCases.map(\.rawValue)[...])
-        XCTAssertEqual(items[TextTool.allCases.count].id, KeyboardView.addTonesID)
-        XCTAssertEqual(KeyboardView.toolItems(addTones: false, translateLabel: nil).count, TextTool.allCases.count)
+                       [L("✨ AI"), L("Kho dán")] + TextTool.allCases.map(\.label) + [L("Thêm dấu"), "Dịch ↔ EN"])
+        XCTAssertEqual(items.map(\.id).dropFirst(2).dropLast(2), TextTool.allCases.map(\.rawValue)[...])
+        XCTAssertEqual(items[TextTool.allCases.count + 2].id, KeyboardView.addTonesID)
+        XCTAssertEqual(KeyboardView.toolItems(addTones: false, translateLabel: nil).count, TextTool.allCases.count + 2)
         XCTAssertEqual(TextTool.title.label, L("Hoa đầu từ"))
         XCTAssertEqual(TextTool.sentence.label, L("Hoa đầu câu"))
     }

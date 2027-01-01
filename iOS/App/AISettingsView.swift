@@ -210,7 +210,7 @@ struct AISettingsView: View {
                             config.customCommands[i].prompt = prompt
                         } else {
                             config.customCommands.append(
-                                AICustomCommand(id: UUID(), title: title, prompt: prompt))
+                                AICustomCommand(id: UUID().uuidString, title: title, prompt: prompt))
                         }
                         AIConfigStore.save(config)
                         showCommandEditor = false
@@ -312,7 +312,7 @@ struct AISettingsView: View {
             Button {
                 if let i = vaultItems.firstIndex(where: { $0.id == item.id }) {
                     vaultItems[i].pinned.toggle()
-                    vaultItems[i].updatedAt = Date()
+                    vaultItems[i].updatedAt = Date().timeIntervalSince1970
                     VaultStore.save(vaultItems)
                 }
             } label: {
@@ -330,7 +330,7 @@ struct AISettingsView: View {
             Button {
                 if let i = vaultItems.firstIndex(where: { $0.id == item.id }) {
                     vaultItems[i].masked.toggle()
-                    vaultItems[i].updatedAt = Date()
+                    vaultItems[i].updatedAt = Date().timeIntervalSince1970
                     VaultStore.save(vaultItems)
                 }
             } label: {
@@ -382,14 +382,14 @@ struct AISettingsView: View {
                             vaultItems[i].category = draftVaultCategory
                             vaultItems[i].pinned = draftVaultPinned
                             vaultItems[i].masked = draftVaultMasked
-                            vaultItems[i].updatedAt = Date()
+                            vaultItems[i].updatedAt = Date().timeIntervalSince1970
                         } else {
                             vaultItems.append(VaultItem(
-                                id: UUID(), label: label, value: draftVaultValue,
+                                id: UUID().uuidString, label: label, value: draftVaultValue,
                                 category: draftVaultCategory, pinned: draftVaultPinned,
                                 masked: draftVaultMasked,
                                 sortOrder: (vaultItems.map(\.sortOrder).max() ?? -1) + 1,
-                                updatedAt: Date()))
+                                updatedAt: Date().timeIntervalSince1970))
                         }
                         VaultStore.save(vaultItems)
                         showVaultEditor = false
@@ -477,6 +477,15 @@ struct ProviderDetailView: View {
     private var provider: AIProviderConfig { config.providers[preset.id] ?? AIProviderConfig() }
 
     /// Binding một trường của cấu hình nhà cung cấp này — ghi là lưu ngay qua binding của trang cha.
+    private func optField(_ keyPath: WritableKeyPath<AIProviderConfig, String?>) -> Binding<String> {
+        Binding(get: { provider[keyPath: keyPath] ?? "" },
+                set: { newValue in
+                    var p = provider
+                    p[keyPath: keyPath] = newValue.isEmpty ? nil : newValue
+                    config.providers[preset.id] = p
+                })
+    }
+
     private func field<T>(_ keyPath: WritableKeyPath<AIProviderConfig, T>) -> Binding<T> {
         Binding(
             get: { provider[keyPath: keyPath] },
@@ -514,7 +523,7 @@ struct ProviderDetailView: View {
             if let note = preset.note, !note.isEmpty {
                 Text(note).font(.footnote).foregroundStyle(.secondary)
             }
-            if let keyURL = preset.getKeyURL, let url = URL(string: keyURL) {
+            if !preset.getKeyURL.isEmpty, let url = URL(string: preset.getKeyURL) {
                 Link(destination: url) {
                     Label("Lấy API key", systemImage: "key")
                 }
@@ -529,7 +538,7 @@ struct ProviderDetailView: View {
     }
 
     @ViewBuilder private var connectionSection: some View {
-        if !preset.regions.isEmpty || preset.id == "custom" || preset.adapter == .azure {
+        if !preset.regions.isEmpty || preset.id == "custom" || preset.adapter == .azureOpenAI {
             Section("Kết nối") {
                 if !preset.regions.isEmpty {
                     Picker("Vùng (region)", selection: field(\.regionID)) {
@@ -542,17 +551,17 @@ struct ProviderDetailView: View {
                 if preset.id == "custom" {
                     VStack(alignment: .leading, spacing: 2) {
                         Text("Base URL tuỳ chỉnh")
-                        TextField("https://…/v1", text: field(\.customBaseURL))
+                        TextField("https://…/v1", text: optField(\.customBaseURL))
                             .keyboardType(.URL)
                             .textInputAutocapitalization(.never)
                             .autocorrectionDisabled()
                             .font(.system(.footnote, design: .monospaced))
                     }
                 }
-                if preset.adapter == .azure {
+                if preset.adapter == .azureOpenAI {
                     VStack(alignment: .leading, spacing: 2) {
                         Text("Tên resource Azure")
-                        TextField("Ví dụ: my-resource", text: field(\.azureResource))
+                        TextField("Ví dụ: my-resource", text: optField(\.azureResource))
                             .textInputAutocapitalization(.never)
                             .autocorrectionDisabled()
                             .font(.system(.footnote, design: .monospaced))
