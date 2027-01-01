@@ -19,8 +19,8 @@ enum KeychainStore {
     // MARK: - Dò access group
 
     private static let lock = NSLock()
-    private static var cachedTeamPrefix: String?
-    private static var teamPrefixProbed = false
+    private nonisolated(unsafe) static var cachedTeamPrefix: String?
+    private nonisolated(unsafe) static var teamPrefixProbed = false
 
     /// Tiền tố Team ID, đọc từ access group mặc định của một mục probe tự tạo.
     private static func teamPrefix() -> String? {
