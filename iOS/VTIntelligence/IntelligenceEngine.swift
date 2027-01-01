@@ -167,7 +167,7 @@ enum IntelligenceEngine {
     private static func respond(kind: Int32, instructions: String, prompt: String) async -> (code: Int32, text: String?) {
         // Session MỚI mỗi yêu cầu (không mang ngữ cảnh lần trước), greedy = ổn định.
         let session = LanguageModelSession(instructions: instructions)
-        let options = GenerationOptions(samplingMode: .greedy)
+        let options = GenerationOptions(sampling: .greedy)
         do {
             if kind == IntelligenceKind.translate {
                 let r = try await session.respond(to: prompt, generating: VTTranslateOutput.self, options: options)
@@ -194,16 +194,8 @@ enum IntelligenceEngine {
             default: return (IntelligenceCode.failed, "\(e)")
             }
         } catch {
-            // iOS 27+: lỗi mới (LanguageModelError) thay GenerationError (deprecated).
-            if #available(iOS 27.0, macOS 27.0, *), let e = error as? LanguageModelError {
-                switch e {
-                case .guardrailViolation, .refusal: return (IntelligenceCode.guardrail, nil)
-                case .contextSizeExceeded: return (IntelligenceCode.tooLong, nil)
-                case .unsupportedLanguageOrLocale: return (IntelligenceCode.unsupportedLanguage, nil)
-                case .timeout: return (IntelligenceCode.timeout, nil)
-                default: return (IntelligenceCode.failed, "\(e)")
-                }
-            }
+            // LanguageModelError là API iOS 27, chưa có trong SDK 26.5 — khi nâng
+            // SDK lên 27 thì thêm nhánh xử lý riêng tại đây.
             return (IntelligenceCode.failed, "\(type(of: error))")
         }
     }
