@@ -3,6 +3,7 @@
 // Chạm mục = dán (VaultStore.render thay biến như {date}); giữ lâu = ghim/bỏ ghim.
 // Không ô tìm kiếm: bàn phím không tự mở được bàn phím hệ thống trong chính nó —
 // lọc bằng chip nhóm (Tất cả / Đã ghim / từng nhóm). Thêm/sửa mục ở app chính.
+import Foundation
 import UIKit
 
 final class VaultPanel: UIView {

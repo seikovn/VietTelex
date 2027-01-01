@@ -4,6 +4,7 @@
 // cuối trước con trỏ (≤ 4000 ký tự); "Gợi ý trả lời" mà ô trống thì lấy clipboard.
 // Ô bảo mật (mật khẩu) không bao giờ đọc/gửi. Cấu hình + khoá: AIConfigStore /
 // KeychainStore (Shared/AI); gọi model: AIClient.complete.
+import Foundation
 import UIKit
 
 @MainActor

@@ -2,7 +2,9 @@
 // chính/dự phòng), lệnh AI tự tạo, kho dán nhanh và chẩn đoán. Trang được push từ tab Tính Năng
 // (FeaturePage.ai) nên không có NavigationStack riêng. Cấu hình ghi qua AIConfigStore sau mỗi thay
 // đổi; API key chỉ nằm trong Keychain (KeychainStore), không ghi vào cấu hình.
+import Foundation
 import SwiftUI
+import UIKit
 
 struct AISettingsView: View {
     @State private var config = AIConfig()
