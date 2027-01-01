@@ -96,6 +96,7 @@ enum L10n {
         "Đồng bộ lần cuối %@.": "Last synced %@.",
 
         // Tính Năng — nhóm
+        "AI & Kho dán": "AI & quick paste",
         "Sửa lỗi & gợi ý": "Corrections & suggestions",
         "Gõ vuốt": "Swipe typing",
         "Gõ tắt & mẫu câu": "Shortcuts & snippets",

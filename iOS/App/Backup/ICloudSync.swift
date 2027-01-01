@@ -24,7 +24,7 @@ final class ICloudSync: ObservableObject {
     static let enabledKey = "icloudSyncEnabled"
     static let lastSyncKey = "icloudLastSync"
     /// Tính năng Plus (PlusConfig: paywall tắt ⇒ mở cho mọi người).
-    static var isUnlocked: () -> Bool = { PlusGate.isUnlocked(.iCloudSync) }
+    static var isUnlocked: () -> Bool = { false } // Bản sideload: bỏ entitlement iCloud (Apple ID miễn phí không cấp được).
 
     let store: BackupStore
     private let cloud = KVSCloud()

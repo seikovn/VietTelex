@@ -1,0 +1,75 @@
+name: iOS unsigned IPA (VietTelex AI)
+
+permissions:
+  contents: read
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ["feature/ai-keyboard-mvp"]
+    paths: ["iOS/**", "TelexCore/**", ".github/workflows/ios-unsigned.yml"]
+
+jobs:
+  build-ipa:
+    name: Build unsigned IPA
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Generate project
+        run: cd iOS && xcodegen generate
+      - name: Build (unsigned, Release)
+        run: |
+          set -o pipefail
+          xcodebuild build \
+            -project iOS/VietTelex-iOS.xcodeproj \
+            -scheme VietTelexApp \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            2>&1 | tail -60
+      - name: Ad-hoc sign with entitlements
+        run: |
+          APP=$(find build -name 'VietTelexApp.app' -maxdepth 6 | head -1)
+          echo "APP=$APP"
+          test -n "$APP"
+          sed 's/$(AppIdentifierPrefix)/ABCDE12345./g' iOS/App/App.entitlements > /tmp/app.entitlements
+          sed 's/$(AppIdentifierPrefix)/ABCDE12345./g' iOS/Keyboard/Keyboard.entitlements > /tmp/keyboard.entitlements
+          for FW in "$APP"/Frameworks/*.framework; do
+            [ -d "$FW" ] && codesign --force --sign - "$FW"
+          done
+          codesign --force --sign - --entitlements /tmp/keyboard.entitlements "$APP/PlugIns/VietTelexKeyboard.appex"
+          codesign --force --sign - --entitlements /tmp/app.entitlements "$APP"
+          echo "APP_PATH=$APP" >> "$GITHUB_ENV"
+      - name: Verify app bundle + entitlements
+        run: |
+          APP="$APP_PATH"
+          test -d "$APP/PlugIns/VietTelexKeyboard.appex"
+          test -d "$APP/Frameworks/VTTranslate.framework"
+          test -d "$APP/Frameworks/VTIntelligence.framework"
+          echo "--- app entitlements ---"
+          codesign -d --entitlements - "$APP" || true
+          echo "--- keyboard entitlements ---"
+          codesign -d --entitlements - "$APP/PlugIns/VietTelexKeyboard.appex" || true
+          codesign -d --entitlements - "$APP" 2>/dev/null | grep -q "group.com.seiko.viettelex"
+          codesign -d --entitlements - "$APP/PlugIns/VietTelexKeyboard.appex" 2>/dev/null | grep -q "group.com.seiko.viettelex"
+          /usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/Info.plist"
+          /usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/PlugIns/VietTelexKeyboard.appex/Info.plist"
+          /usr/libexec/PlistBuddy -c 'Print :NSExtension:NSExtensionAttributes:RequestsOpenAccess' "$APP/PlugIns/VietTelexKeyboard.appex/Info.plist"
+      - name: Package IPA
+        run: |
+          mkdir -p Payload
+          cp -R "$APP_PATH" Payload/
+          zip -qry VietTelexAI-unsigned.ipa Payload
+          ls -lh VietTelexAI-unsigned.ipa
+          shasum -a 256 VietTelexAI-unsigned.ipa
+          unzip -l VietTelexAI-unsigned.ipa | grep -E 'appex|VTTranslate|VTIntelligence' | head -20
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: VietTelexAI-unsigned-ipa
+          path: VietTelexAI-unsigned.ipa
+          if-no-files-found: error

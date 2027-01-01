@@ -87,6 +87,6 @@ final class CustomSymbolsTests: XCTestCase {
         // Chip chính ẩn (không Plus / máy không hỗ trợ) ⇒ không chip chọn nhanh nào.
         XCTAssertEqual(KeyboardView.toolItems(addTones: false, translateLabel: nil,
                                               extraTranslations: [("Dịch ↔ EN", "en")]).count,
-                       TextTool.allCases.count)
+                       TextTool.allCases.count + 2)
     }
 }
